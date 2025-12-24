@@ -1,0 +1,163 @@
+{
+  "name": "Assignment Analysis Workflow",
+  "nodes": [
+    {
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "position": [250, 300],
+      "parameters": {
+        "path": "assignment",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "assignment-webhook"
+    },
+    {
+      "name": "Extract Text",
+      "type": "n8n-nodes-base.code",
+      "position": [450, 300],
+      "parameters": {
+        "jsCode": "// Extract text from uploaded file\n// This is a placeholder for actual text extraction\nconst fileData = items[0].json.file_data;\nconst fileName = items[0].json.filename;\n\n// Mock text extraction\nconst extractedText = `This is a sample extracted text from ${fileName}. In a real implementation, this would contain the actual content of the uploaded document.`;\n\nreturn [{\n  json: {\n    extracted_text: extractedText,\n    filename: fileName,\n    word_count: extractedText.split(' ').length\n  }\n}];"
+      }
+    },
+    {
+      "name": "RAG Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [650, 300],
+      "parameters": {
+        "url": "http://backend:8000/sources",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "query",
+              "value": "={{ $json.extracted_text.substring(0, 100) }}"
+            },
+            {
+              "name": "top_k",
+              "value": "5"
+            }
+          ]
+        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "Bearer your-jwt-token-here"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "AI Analysis",
+      "type": "n8n-nodes-base.openAi",
+      "position": [850, 300],
+      "parameters": {
+        "resource": "chat",
+        "model": "gpt-3.5-turbo",
+        "prompt": "Analyze the following assignment text and provide:\n1. Main topic and key themes\n2. Research questions identified\n3. Academic level assessment\n4. Citation format recommendations\n\nAssignment text: {{ $json.extracted_text }}\n\nSuggested sources: {{ $json.sources }}"
+      }
+    },
+    {
+      "name": "Plagiarism Check",
+      "type": "n8n-nodes-base.code",
+      "position": [1050, 300],
+      "parameters": {
+        "jsCode": "// Mock plagiarism detection\n// In production, this would compare against a database\nconst text = items[0].json.extracted_text;\n\n// Calculate mock plagiarism score (0-1)\nconst plagiarismScore = Math.random() * 0.3; // Max 30% for demo\n\n// Mock flagged sections\nconst flaggedSections = [\n  {\n    text: text.substring(0, Math.min(100, text.length)),\n    similarity: 0.85,\n    source: \"Sample Academic Source\"\n  }\n];\n\nreturn [{\n  json: {\n    plagiarism_score: plagiarismScore.toFixed(2),\n    flagged_sections: flaggedSections,\n    confidence_score: 0.89\n  }\n}];"
+      }
+    },
+    {
+      "name": "Store Results",
+      "type": "n8n-nodes-base.postgres",
+      "position": [1250, 300],
+      "parameters": {
+        "operation": "insert",
+        "table": "analysis_results",
+        "columns": "assignment_id,suggested_sources,plagiarism_score,flagged_sections,research_suggestions,citation_recommendations,confidence_score",
+        "returnFields": "*"
+      }
+    },
+    {
+      "name": "Send Response",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "position": [1450, 300],
+      "parameters": {
+        "responseMode": "lastNode"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Text": {
+      "main": [
+        [
+          {
+            "node": "RAG Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "RAG Search": {
+      "main": [
+        [
+          {
+            "node": "AI Analysis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Analysis": {
+      "main": [
+        [
+          {
+            "node": "Plagiarism Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plagiarism Check": {
+      "main": [
+        [
+          {
+            "node": "Store Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Results": {
+      "main": [
+        [
+          {
+            "node": "Send Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null,
+  "triggerCount": 1
+}

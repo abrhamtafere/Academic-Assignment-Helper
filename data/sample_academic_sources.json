@@ -1,0 +1,52 @@
+[
+  {
+    "id": 1,
+    "title": "Introduction to Artificial Intelligence",
+    "authors": "Stuart Russell, Peter Norvig",
+    "publication_year": 2020,
+    "abstract": "Comprehensive textbook covering all major areas of artificial intelligence.",
+    "full_text": "Artificial Intelligence: A Modern Approach is the leading textbook in artificial intelligence...",
+    "source_type": "textbook",
+    "embedding": []
+  },
+  {
+    "id": 2,
+    "title": "Deep Learning",
+    "authors": "Ian Goodfellow, Yoshua Bengio, Aaron Courville",
+    "publication_year": 2016,
+    "abstract": "Foundational textbook on deep learning methods and applications.",
+    "full_text": "Deep learning is a form of machine learning that enables computers to learn from experience...",
+    "source_type": "textbook",
+    "embedding": []
+  },
+  {
+    "id": 3,
+    "title": "Attention Is All You Need",
+    "authors": "Ashish Vaswani et al.",
+    "publication_year": 2017,
+    "abstract": "Introduces the Transformer model architecture for sequence transduction.",
+    "full_text": "The dominant sequence transduction models are based on complex recurrent or convolutional neural networks...",
+    "source_type": "paper",
+    "embedding": []
+  },
+  {
+    "id": 4,
+    "title": "BERT: Pre-training of Deep Bidirectional Transformers",
+    "authors": "Jacob Devlin et al.",
+    "publication_year": 2018,
+    "abstract": "Introduces BERT model for language understanding.",
+    "full_text": "We introduce a new language representation model called BERT...",
+    "source_type": "paper",
+    "embedding": []
+  },
+  {
+    "id": 5,
+    "title": "Machine Learning Course Materials",
+    "authors": "Stanford University",
+    "publication_year": 2023,
+    "abstract": "Course materials for CS229 Machine Learning.",
+    "full_text": "This course provides a broad introduction to machine learning and statistical pattern recognition...",
+    "source_type": "course_material",
+    "embedding": []
+  }
+]

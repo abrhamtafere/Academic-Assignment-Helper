@@ -1,0 +1,69 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: ankane/pgvector:latest
+    container_name: academic_postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_DB: academic_helper
+      POSTGRES_USER: student
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - academic_network
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: academic_pgadmin
+    env_file:
+      - .env
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - academic_network
+
+  backend:
+    build: ./backend
+    container_name: academic_backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - uploads_volume:/app/uploads
+      - ./backend:/app # ✅ dev only (hot reload)
+    depends_on:
+      - postgres
+    networks:
+      - academic_network
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: academic_n8n
+    env_file:
+      - .env
+    ports:
+      - "5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/home/node/.n8n/workflows
+    depends_on:
+      - postgres
+    networks:
+      - academic_network
+
+volumes:
+  postgres_data:
+  uploads_volume:
+  n8n_data:
+
+networks:
+  academic_network:
+    driver: bridge
